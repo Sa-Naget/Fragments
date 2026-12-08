@@ -1,11 +1,11 @@
-import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { supabase } from '../lib/supabaseClient';
+import { useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { apiPost } from '../lib/api';
 import { useAuth } from '../lib/AuthContent';
 import './AdminLogin.css';
 
 export default function AdminLogin() {
-  const { user } = useAuth();
+  const { user, refresh } = useAuth();
   const navigate = useNavigate();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -22,23 +22,22 @@ export default function AdminLogin() {
     setError(null);
     setSubmitting(true);
 
-    const { error } = await supabase.auth.signInWithPassword({ email, password });
-
-    setSubmitting(false);
-
-    if (error) {
-      setError('Login failed, are you sure you are not an outsider?');
-      return;
+    try {
+      await apiPost('/login.php', { email, password });
+      refresh();
+      navigate('/admin/dashboard');
+    } catch {
+      setError('Failed. Sure you are a part of the Archive?');
+    } finally {
+      setSubmitting(false);
     }
-
-    navigate('/admin/dashboard');
   };
 
   return (
     <div className="admin-login">
       <form className="admin-login-form" onSubmit={handleSubmit}>
         <p className="admin-login-label">Staff Entrance</p>
-        <h1 className="admin-login-title">Sign In</h1>
+        <h1 className="admin-login-title">Enter Archive</h1>
 
         <label className="admin-field">
           <span>Email</span>
@@ -53,9 +52,9 @@ export default function AdminLogin() {
         </label>
 
         <label className="admin-field">
-          <span>Password</span>
+          <span>Pass</span>
           <input
-            type="password"
+            type="text"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             required
@@ -64,12 +63,12 @@ export default function AdminLogin() {
           />
         </label>
 
-        {error && <p className="admin-error">{error}</p>}
+        {error && <p className="admin-submit">{error}</p>}
 
         <button type="submit" className="admin-submit" disabled={submitting}>
-          {submitting ? 'Signing in…' : 'Sign In'}
+          {submitting ? 'Opening the Archive' : 'Sign In'}
         </button>
-      <p className="admin-hint">Don't know what your credential is? Please stop loitering around.</p>
+        <p className="admin-hint">... Please stop loitering around.</p>
       </form>
     </div>
   );

@@ -1,14 +1,14 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { supabase } from '../lib/supabaseClient';
 import { useAuth } from '../lib/AuthContent';
+import { apiPost } from '../lib/api';
 import CharacterTab from '../components/admin/CharacterTab';
 import AUTab from '../components/admin/AUTab';
 import PostTab from '../components/admin/PostTab';
 import './AdminDashboard.css';
 
 export default function AdminDashboard() {
-  const { user } = useAuth();
+  const { user, refresh } = useAuth();
   const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState('characters');
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
@@ -20,7 +20,8 @@ export default function AdminDashboard() {
   };
 
   const handleLogout = async () => {
-    await supabase.auth.signOut();
+    await apiPost('/logout.php', {});
+    refresh();
     navigate('/admin');
   };
 
@@ -70,7 +71,7 @@ export default function AdminDashboard() {
           <h2>Archive Control</h2>
           <span className="archive-mark__number">No. 004 / 2026</span>
         </div>
-        
+
         <button
           className="admin-mobile-toggle"
           onClick={() => setIsMobileNavOpen(!isMobileNavOpen)}
