@@ -1,8 +1,8 @@
 import { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
-import { supabase } from '../lib/supabaseClient';
-import PinnedPost from '../components/PinnedPost';
+import { apiGet } from '../lib/api';
 import { jitterFor } from '../utils/jitter';
+import PinnedPost from '../components/PinnedPost';
 import './AUPage.css';
 
 export default function AUPage() {
@@ -17,41 +17,22 @@ export default function AUPage() {
     async function loadAU() {
       setLoading(true);
 
-      const auResult = await supabase
-        .from('aus')
-        .select('*, character_aus(characters(*))')
-        .eq('slug', slug)
-        .maybeSingle();
+      try {
+        const auData = await apiGet('/aus.php?slug=${slug}');
+        setAu(auData);
+        setAuCharacters(auData.characters || []);
 
-      if (auResult.error) {
-        setError(auResult.error.message);
+        const postsData = await apiGet('/posts.php?au_id=${auData.id}');
+        setAuPosts(postsData);
+      } catch (err) {
+        if (err.message === 'Universe has yet to be created.') {
+          setAu(null);
+        } else {
+          setError(err.message);
+        }
+      } finally {
         setLoading(false);
-        return;
       }
-
-      if (!auResult.data) {
-        setAu(null);
-        setLoading(false);
-        return;
-      }
-
-      setAu(auResult.data);
-      setAuCharacters(auResult.data.character_aus.map((rel) => rel.characters));
-
-      const postsResult = await supabase
-        .from('posts')
-        .select('*')
-        .eq('au_id', auResult.data.id)
-        .order('date');
-
-      if (postsResult.error) {
-        setError(postsResult.error.message);
-        setLoading(false);
-        return;
-      }
-
-      setAuPosts(postsResult.data);
-      setLoading(false);
     }
 
     loadAU();
