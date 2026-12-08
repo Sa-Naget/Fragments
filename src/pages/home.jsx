@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import TypewriterText from '../components/TypewriterText.jsx';
 import CharacterCard from '../components/CharacterCard.jsx';
 import { jitterFor } from '../utils/jitter';
-import { supabase } from '../lib/supabaseClient';
+import { apiGet } from '../lib/api.js';
 import './home.css';
 
 export default function Home() {
@@ -14,25 +14,24 @@ export default function Home() {
 
   useEffect(() => {
     async function loadData() {
-      const [charactersResult, ausResult, postsResult] = await Promise.all([
-        supabase.from('characters').select('*').order('created_at'),
-        supabase.from('aus').select('*', { count: 'exact', head: true }),
-        supabase.from('posts').select('*', { count: 'exact', head: true }),
-      ]);
+      try{
+        const [charactersData, ausData, postsData] = await Promise.all([
+          apiGet('/characters.php'),
+          apiGet('/aus.php'),
+          apiGet('/posts.php'),
+        ]);
 
-      if (charactersResult.error) {
-        setError(charactersResult.error.message);
+        setCharacters(charactersData);
+        setStats({
+          characters: charactersData.length,
+          aus: ausData.length,
+          posts: postsData.length,
+        });
+      } catch (err) {
+        setError(err.message);
+      } finally {
         setLoading(false);
-        return;
       }
-
-      setCharacters(charactersResult.data);
-      setStats({
-        characters: charactersResult.data.length,
-        aus: ausResult.count ?? 0,
-        posts: postsResult.count ?? 0,
-      });
-      setLoading(false);
     }
 
     loadData();
