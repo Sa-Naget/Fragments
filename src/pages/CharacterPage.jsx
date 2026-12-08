@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
-import { supabase } from '../lib/supabaseClient';
+import { apiGet } from '../lib/api.js';
 import PlaceholderFrame from '../components/PlaceholderFrame.jsx';
 import TypewriterText from '../components/TypewriterText';
 import './CharacterPage.css';
@@ -25,21 +25,19 @@ export default function CharacterPage() {
   useEffect(() => {
     async function loadCharacter() {
       setLoading(true);
-      const { data, error } = await supabase
-        .from('characters')
-        .select('*, character_aus(aus(*))')
-        .eq('slug', slug)
-        .maybeSingle();
-
-      if (error) {
-        setError(error.message);
+      try {
+        const data = await apiGet('/characters.php?slug=${slug}');
+        setCharacter(data);
+        setCharacterAUs(data.aus || []);
+      } catch (err) {
+        if (err.message === 'Subject not found.') {
+          setCharacter(null);
+        } else {
+          setError(err.message);
+        }
+      } finally {
         setLoading(false);
-        return;
       }
-
-      setCharacter(data);
-      setCharacterAUs(data ? data.character_aus.map((rel) => rel.aus) : []);
-      setLoading(false);
     }
 
     loadCharacter();
