@@ -2,7 +2,7 @@
 
 A little archive room for stray lore, filed characters, alternate universes, and the occasional sticky-note of a world that refuses to stay tidy.
 
-Built with React, Vite, and Supabase, this project turns a pile of fandom fragments into something browsable, searchable, and just a bit dramatic. (˶˃𐃷˂˶)
+Built with React, Vite, and Supabase, this project turns a pile of my fragments into something browsable, searchable, and just a bit dramatic. (˶˃𐃷˂˶)
 
 ## Structure ✦｡°✩
 
