@@ -6,7 +6,11 @@ export default defineConfig({
   plugins: [react()],
   server: {
   proxy: {
-    '/api': { target: 'http://localhost/fragments-api', changeOrigin: true },
+    '/api': {
+       target: 'http://localhost/fragments-api',
+       changeOrigin: true,
+       rewrite: (path) => path.replace(/^\/api/, ''),
+    },
   },
 },
 })
