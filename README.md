@@ -22,7 +22,6 @@ fragments/
 ├── exports/                   ← exported JSON snapshots from Supabase
 ├── .env.example               ← copy to .env.local and fill in your keys
 ├── export-supabase.mjs        ← export data from Supabase to local JSON
-├── import-to-pocketbase.mjs   ← migration helper from Supabase data into PocketBase
 ├── index.html
 ├── package.json
 ├── vite.config.js
@@ -88,7 +87,6 @@ If you're using the export script, the same keys are read from `.env.local`.
 - `src/pages/home.jsx` fetches character and archive stats from the database
 - `src/pages/AdminDashboard.jsx` uses the same backend data for a private editing interface
 - `export-supabase.mjs` exports one JSON file per table into the `exports/` folder
-- `import-to-pocketbase.mjs` is a migration helper for moving those records into PocketBase collections
 
 This means the project is easy to extend: if a field or table changes, you update the source of truth and the app follows along like it always expected to.
 
