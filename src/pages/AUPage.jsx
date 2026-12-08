@@ -18,11 +18,11 @@ export default function AUPage() {
       setLoading(true);
 
       try {
-        const auData = await apiGet('/aus.php?slug=${slug}');
+        const auData = await apiGet(`/aus.php?slug=${slug}`);
         setAu(auData);
         setAuCharacters(auData.characters || []);
 
-        const postsData = await apiGet('/posts.php?au_id=${auData.id}');
+        const postsData = await apiGet(`/posts.php?au_id=${auData.id}`);
         setAuPosts(postsData);
       } catch (err) {
         if (err.message === 'Universe has yet to be created.') {

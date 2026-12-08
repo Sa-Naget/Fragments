@@ -26,7 +26,7 @@ export default function CharacterPage() {
     async function loadCharacter() {
       setLoading(true);
       try {
-        const data = await apiGet('/characters.php?slug=${slug}');
+        const data = await apiGet(`/characters.php?slug=${slug}`);
         setCharacter(data);
         setCharacterAUs(data.aus || []);
       } catch (err) {
