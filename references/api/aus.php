@@ -1,6 +1,6 @@
 <?php
-require __DIR__ . '/config.php';
-require __DIR__ . '/auth.php';
+require_once __DIR__ . '/config.php';
+require_once __DIR__ . '/auth.php';
 
 $method = $_SERVER['REQUEST_METHOD'];
 
@@ -9,7 +9,18 @@ if ($method === 'GET') {
         $stmt = $pdo->prepare('SELECT * FROM aus WHERE slug = ?');
         $stmt->execute([$_GET['slug']]);
         $au = $stmt->fetch();
-        if (!$au) respond_error('Universe has yet to be created.', 404);
+        if (!$au) {
+            respond_error('Universe has yet to be created.', 404);
+        }
+
+        $charStmt = $pdo->prepare(
+            'SELECT c.* FROM characters c
+            JOIN character_aus ca ON ca.character_id = c.id
+            WHERE ca.au_id = ?'
+        );
+        $charStmt->execute([$au['id']]);
+        $au['characters'] = $charStmt->fetchAll();
+
         respond($au);
     }
 
@@ -39,7 +50,9 @@ if ($method === 'POST') {
 
 if ($method === 'PUT') {
     $id = $_GET['id'] ?? null;
-    if (!$id) respond_error('Missing subject`s id');
+    if (!$id) {
+        respond_error('Missing subject`s id');
+    }
     $body = json_body();
 
     $stmt = $pdo->prepare(
@@ -58,7 +71,9 @@ if ($method === 'PUT') {
 
 if ($method === 'DELETE') {
     $id = $_GET['id'] ?? null;
-    if (!$id) respond_error('Missing id');
+    if (!$id) {
+        respond_error('Missing id');
+    }
 
     $stmt = $pdo->prepare('DELETE FROM aus WHERE id = ?');
     $stmt->execute([$id]);

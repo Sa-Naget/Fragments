@@ -1,6 +1,6 @@
 <?php
-require __DIR__ . '/config.php';
-require __DIR__ . '/auth.php';
+require_once __DIR__ . '/config.php';
+require_once __DIR__ . '/auth.php';
 
 $method = $_SERVER['REQUEST_METHOD'];
 
@@ -39,7 +39,9 @@ if ($method === 'POST') {
 
 if ($method === 'PUT') {
     $id = $_GET['id'] ?? null;
-    if (!$id) respond_error('Missing subject`s id');
+    if (!$id) {
+        respond_error('Missing subject`s id');
+    }
     $body = json_body();
 
     $stmt = $pdo->prepare(
@@ -60,7 +62,9 @@ if ($method === 'PUT') {
 
 if ($method === 'DELETE') {
     $id = $_GET['id'] ?? null;
-    if (!$id) respond_error('Missing subject`s id');
+    if (!$id) {
+        respond_error('Missing subject`s id');
+    }
 
     $stmt = $pdo->prepare('DELETE FROM posts WHERE id = ?');
     $stmt->execute([$id]);

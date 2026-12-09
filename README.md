@@ -19,7 +19,7 @@ fragments/
 │   └── index.css              ← base styles and theme tokens
 ├── public/
 │   └── images/                ← static imagery and media assets
-├── extras/                    ← reference copies of the PHP API + DB schema/seed (not live code — see extras/README.md)
+├── references/                    ← reference copies of the PHP API + DB schema/seed (not live code — see references/REFERENCES.md)
 ├── exports/                   ← one-time JSON snapshot taken during the Supabase migration (kept for reference)
 ├── .env.example               ← optional VITE_API_URL override; unset uses the Vite dev proxy
 ├── index.html
@@ -35,7 +35,7 @@ The archive pages read from the API, the admin area edits the same data behind a
 
 > Pst, the backend isn't in this repo (• ᴗ - ) ✧ it's a separate PHP API (`config.php`, `auth.php`, `login.php`/`logout.php`/`me.php`, `characters.php`, `aus.php`, `posts.php`) served by Laragon alongside the `fragments` MySQL database. Running the frontend locally assumes Laragon's Apache + MySQL are already up and that API is reachable at `http://localhost/fragments-api`.
 >
-> A reference copy of that API, plus the SQL that built the database, is kept in this repo under `extras/` — see `extras/API GUIDE.md` for what's there and why. (•̀ᴗ•́ )و
+> A reference copy of that API, plus the SQL that built the database, is kept in this repo under `references/` — see `references/REFERENCES.md` for what's there and why. (•̀ᴗ•́ )و
 
 ## Usage (๑ > ᴗ < ๑)
 

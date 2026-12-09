@@ -13,7 +13,7 @@ function current_admin(): ?array {
 
 function require_admin(): array {
   $admin = current_admin();
-  if (!admin) {
+  if (!$admin) {
     respond_error('You have yet to be authenticated, please get out.', 401);
   }
   return $admin;

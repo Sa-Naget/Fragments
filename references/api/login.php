@@ -10,7 +10,7 @@ $body = json_body();
 $email = trim($body['email'] ?? '');
 $password = $body['password'] ?? '';
 
-if ($email === '' || $passsword === '') {
+if ($email === '' || $password === '') {
   respond_error('One or both should not be empty.');
 }
 
@@ -18,7 +18,7 @@ $stmt = $pdo->prepare('SELECT id, name, email, password_hash FROM admin_users WH
 $stmt->execute([$email]);
 $admin = $stmt->fetch();
 
-if (!admin || !password_verify($passsword, $admin['password_hash'])) {
+if (!$admin || !password_verify($password, $admin['password_hash'])) {
   respond_error('Make sure you put in the correct credentials', 401);
 }
 
@@ -28,4 +28,4 @@ $_SESSION['admin'] = [
   'email' => $admin['email'],
 ];
 
-respond(['admin' => $_SERVER['admin']]);
+respond(['admin' => $_SESSION['admin']]);

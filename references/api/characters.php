@@ -27,7 +27,7 @@ if ($method === 'GET') {
         $stmt = $pdo->prepare('SELECT * FROM characters WHERE slug = ?');
         $stmt->execute([$_GET['slug']]);
         $character = $stmt->fetch();
-        if (!$character) respond_error('Subjects not found, please confirm', 404);
+        if (!$character) respond_error('Subjects not found. Please confirm, Mutiara.', 404);
 
         $character = decode_character($character);
 
