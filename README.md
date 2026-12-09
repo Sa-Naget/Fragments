@@ -1,8 +1,8 @@
 # Fragments
 
-A little archive room for stray lore, filed characters, alternate universes, and the occasional sticky-note of a world that refuses to stay tidy.
+A little archive room for stray lore, filed characters, alternate universes, and the occasional sticky-note of a world that refuses to stay tidy XD.
 
-Built with React, Vite, and Supabase, this project turns a pile of my fragments into something browsable, searchable, and just a bit dramatic. (˶˃𐃷˂˶)
+Built with React, Vite, and a local MySQL database behind a small PHP API (served through Laragon), this project turns a pile of scattered fragments into something browsable, searchable, and just a tiiiny bit dramatic. (˶˃𐃷˂˶)
 
 ## Structure ✦｡°✩
 
@@ -11,7 +11,7 @@ fragments/
 ├── src/
 │   ├── components/            ← cards, layouts, admin UI, visual flourishes
 │   ├── data/                  ← local JSON seed data
-│   ├── lib/                   ← Supabase client + auth context
+│   ├── lib/                   ← api.js (fetch wrapper) + auth context
 │   ├── pages/                 ← landing, archive, character pages, admin routes
 │   ├── utils/                 ← tiny helpers and odd little fixes
 │   ├── App.jsx                ← route wiring and app shell
@@ -19,9 +19,9 @@ fragments/
 │   └── index.css              ← base styles and theme tokens
 ├── public/
 │   └── images/                ← static imagery and media assets
-├── exports/                   ← exported JSON snapshots from Supabase
-├── .env.example               ← copy to .env.local and fill in your keys
-├── export-supabase.mjs        ← export data from Supabase to local JSON
+├── extras/                    ← reference copies of the PHP API + DB schema/seed (not live code — see extras/README.md)
+├── exports/                   ← one-time JSON snapshot taken during the Supabase migration (kept for reference)
+├── .env.example               ← optional VITE_API_URL override; unset uses the Vite dev proxy
 ├── index.html
 ├── package.json
 ├── vite.config.js
@@ -30,39 +30,37 @@ fragments/
 └── public/
 ```
 
-The app is intentionally split into a few clean layers: the archive pages read from Supabase, the admin area edits the same data behind a restricted route, and the export scripts help move records around without treating data like a haunted attic.
+The app is intentionally split into a few clean layers:
+The archive pages read from the API, the admin area edits the same data behind a restricted route, and the data itself lives in MySQL rather than scattered across the frontend.
+
+> Pst, the backend isn't in this repo (• ᴗ - ) ✧ it's a separate PHP API (`config.php`, `auth.php`, `login.php`/`logout.php`/`me.php`, `characters.php`, `aus.php`, `posts.php`) served by Laragon alongside the `fragments` MySQL database. Running the frontend locally assumes Laragon's Apache + MySQL are already up and that API is reachable at `http://localhost/fragments-api`.
+>
+> A reference copy of that API, plus the SQL that built the database, is kept in this repo under `extras/` — see `extras/API GUIDE.md` for what's there and why. (•̀ᴗ•́ )و
 
 ## Usage (๑ > ᴗ < ๑)
 
 ```bash
 npm install
-cp .env.example .env.local
-# fill in your Supabase settings
 npm run dev
 ```
 
-Open the app in the browser and wander in:
+No `.env` setup required for a normal local run — the app talks to the PHP API through Vite's dev-server proxy (see `vite.config.js`), which forwards `/api/*` requests straight to `fragments-api`.
 
-```bash
-npm run dev
-```
-
-The expected local app URL is usually:
+Open the archive in the browser:
 
 ```text
 http://localhost:5173
 ```
 
-### Required environment values
+### Environment values (optional) (ᵕ—ᴗ—)
 
-Create a `.env.local` file with your Supabase credentials:
+`.env.example` documents one optional variable:
 
 ```env
-VITE_SUPABASE_URL=https://your-project.supabase.co
-VITE_SUPABASE_PUBLISHABLE_KEY=your-anon-or-publishable-key
+# VITE_API_URL=http://localhost/fragments-api
 ```
 
-If you're using the export script, the same keys are read from `.env.local`.
+Only needed if you ever point the frontend at an API living somewhere other than the local Laragon proxy default.
 
 ## What this project does (˶°ㅁ°) !!
 
@@ -70,66 +68,65 @@ If you're using the export script, the same keys are read from `.env.local`.
 - Lets readers explore characters and their related alternate universes
 - Displays pinned posts and archived fragments in a searchable interface
 - Gives admins a private dashboard for managing characters, AUs, and posts
-- Keeps the data layer centralized through Supabase instead of scattering it across random components
+- Keeps the data layer centralized in MySQL, behind one small API, instead of scattering it across random components
 
 ## Routes ✧ <(•_•<)
 
-- `/` — landing entrance
-- `/archive` — searchable archive of characters
-- `/character/:slug` — detailed character page
-- `/au/:slug` — alternate universe detail page
-- `/admin` — admin login
-- `/admin/dashboard` — protected cataloging dashboard
+``` text
+- /                 → landing entrance
+- /archive          → searchable archive of characters
+- /character/:slug  → detailed character page
+- /au/:slug         → alternate universe detail page
+- /admin            → admin login
+- /admin/dashboard  → protected cataloging dashboard
+```
 
 ## How it works ( ᵕᴗᵕ )
 
-- `src/lib/supabaseClient.js` creates the shared Supabase client
+- `src/lib/api.js` is the shared fetch wrapper every page and admin tab calls through (`apiGet`, `apiPost`, `apiPut`, `apiDelete`)
+- `src/lib/AuthContent.jsx` tracks the current admin session via the API's `/me.php`
 - `src/pages/home.jsx` fetches character and archive stats from the database
-- `src/pages/AdminDashboard.jsx` uses the same backend data for a private editing interface
-- `export-supabase.mjs` exports one JSON file per table into the `exports/` folder
+- `src/pages/AdminDashboard.jsx` and the three admin tabs (`CharacterTab`, `AUTab`, `PostTab`) handle full CRUD against the API, including syncing a character's linked AUs
+- `exports/*.json` is a frozen snapshot from the old Supabase days :D useful as a backup reference, not something the app reads from anymore
 
-This means the project is easy to extend: if a field or table changes, you update the source of truth and the app follows along like it always expected to.
+This means the project is easy to extend: if a field or table changes, you update the MySQL schema and the API, and the frontend follows along like a dog.
 
-## Scripts & data tools
+## Scripts
 
 ```bash
 npm run dev      # run the local Vite dev server
 npm run build    # production build
 npm run preview  # preview the production build locally
-node export-supabase.mjs   # export Supabase tables to ./exports
 ```
-
-The `exports/` folder is useful for snapshots, migration work, or backup-style check-ins before changing the data structure.
 
 ## Stack 三三ᕕ( ᐛ )ᕗ
 
 - React 19
 - Vite
-- Supabase
+- MySQL + a small PHP API (via Laragon)
 - React Router
 - JavaScript / JSX
 - ESLint for code hygiene
 
 ## Roadmap ⋆.˚ (ᵕ—ᴗ—)
 
-Right now the archive is already doing the heavy lifting: browsing, searching, and admin management. The next best upgrades would be:
+Right now the archive is already doing the heavy lifting: browsing, searching, and admin management, all running on the new MySQL/PHP backend. The next best upgrades would be:
 
 - richer filtering and sorting for archive entries
 - better validation and admin form UX
-- a cleaner backup / restore flow for exported data
+- a cleaner backup / restore flow for the database
 - optional content moderation or publishing states for drafts
 
-## Notes for the curious 𐔌՞ ܸ.ˬ.ܸ՞𐦯
+## Notes for the curious 𐔌՞ . .՞𐦯
 
 This project has a very specific mood: a cataloged universe where every fragment feels gently preserved, like a library of half-remembered worlds. If you're here to build on it, the main things to watch are:
 
-- the Supabase table structure
-- the shared client in `src/lib/supabaseClient.js`
+- the MySQL schema (`characters`, `aus`, `posts`, `character_aus`, `admin_users`)
+- the shared client in `src/lib/api.js`
 - the admin dashboard workflow in `src/pages/AdminDashboard.jsx`
 
-Everything else is mostly atmosphere, paper labels, and a few well-placed dust motes.
+Everything else is mostly atmosphere, paper labels, and a few well-placed dusts.
 
 ---
 
-If you want, this repo can also be expanded with a more formal project-specific guide for data schema, admin usage, and contributor setup. Have fun looking around ♡ ̆̈
-
+If you want, this repo can also be expanded with a more formal project-specific guide for data schema, admin usage, and contributor setup. Have fun looking around ♡ ̆̈⋆˙⟡
