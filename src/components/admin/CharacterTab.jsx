@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { supabase } from '../../lib/supabaseClient';
+import { apiGet, apiPost, apiPut, apiDelete } from '../../lib/api';
 import AdminFormModal from './AdminFormModal';
 
 export default function CharacterTab() {
@@ -15,25 +15,23 @@ export default function CharacterTab() {
 
   const loadCharacters = async () => {
     setLoading(true);
-    const { data, error } = await supabase
-      .from('characters')
-      .select('*')
-      .order('created_at');
-
-    if (error) {
-      setError(error.message);
-    } else {
+    try {
+      const data = await apiGet('/characters.php');
       setCharacters(data || []);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setLoading(false);
     }
-    setLoading(false);
   };
 
   const loadAUs = async () => {
-    const { data } = await supabase
-      .from('aus')
-      .select('id, title');
-
-    setAus(data || []);
+    try {
+      const data = await apiGet('/aus.php');
+      setAus(data || []);
+    } catch {
+      setAus([]);
+    }
   };
 
   // Fetch characters and AUs on mount
@@ -43,7 +41,7 @@ export default function CharacterTab() {
       await Promise.all([loadCharacters(), loadAUs()]);
     };
 
-    loadInitialData();
+    void loadInitialData();
   }, []);
 
   const openAddModal = () => {
@@ -57,14 +55,14 @@ export default function CharacterTab() {
     setEditingId(character.id);
     setFormError(null);
 
-    // Fetch this character's existing AU assignments so the checklist
-    // pre-checks the right boxes.
-    const { data: links } = await supabase
-      .from('character_aus')
-      .select('au_id')
-      .eq('character_id', character.id);
+    try {
+      const fullCharacter = await apiGet(`/characters.php?slug=${character.slug}`);
+      const auIds = (fullCharacter.aus || []).map((au) => au.id);
+      setFormData({ ...character, au_ids: auIds });
+    } catch {
+      setFormData({ ...character, au_ids: [] });
+    }
 
-    setFormData({ ...character, au_ids: (links || []).map((l) => l.au_id) });
     setShowModal(true);
   };
 
@@ -75,92 +73,35 @@ export default function CharacterTab() {
     setFormError(null);
   };
 
-  // Sync the character_aus junction table: clear existing links for this
-  // character, then insert whatever's currently checked. Simplest way to
-  // handle a many-to-many diff without tracking individual adds/removes.
-  const syncCharacterAUs = async (characterId, auIds) => {
-    const { error: deleteError } = await supabase
-      .from('character_aus')
-      .delete()
-      .eq('character_id', characterId);
-
-    if (deleteError) throw deleteError;
-
-    if (auIds.length > 0) {
-      const rows = auIds.map((auId) => ({ character_id: characterId, au_id: auId }));
-      const { error: insertError } = await supabase
-        .from('character_aus')
-        .insert(rows);
-
-      if (insertError) throw insertError;
-    }
-  };
-
   const handleSubmit = async (e) => {
     e.preventDefault();
     setFormError(null);
     setSubmitting(true);
 
-    // au_ids isn't a real column on `characters` — it drives the
-    // character_aus junction table separately.
-    const { au_ids, ...characterPayload } = formData;
-    const selectedAuIds = au_ids || [];
-
-    let characterId = editingId;
-
     try {
       if (editingId) {
-        const { error } = await supabase
-          .from('characters')
-          .update(characterPayload)
-          .eq('id', editingId);
-
-        if (error) throw error;
+        await apiPut(`/characters.php?id=${editingId}`, formData);
       } else {
-        const { data, error } = await supabase
-          .from('characters')
-          .insert([characterPayload])
-          .select()
-          .single();
-
-        if (error) throw error;
-        characterId = data.id;
+        await apiPost(`/characters.php`, formData);
       }
+
+      await loadCharacters();
+      closeModal();
     } catch (err) {
       setFormError(err.message);
+    } finally {
       setSubmitting(false);
-      return;
     }
-
-    // Character row is saved at this point. Now sync the AU links —
-    // if this part fails, say so clearly rather than losing the fact
-    // that the character itself did save.
-    try {
-      await syncCharacterAUs(characterId, selectedAuIds);
-    } catch (err) {
-      setFormError(`Character saved, but AU assignments failed to save: ${err.message}`);
-      setSubmitting(false);
-      await loadCharacters();
-      return;
-    }
-
-    await loadCharacters();
-    setSubmitting(false);
-    closeModal();
   };
 
   const handleDelete = async (id) => {
     if (!confirm('Delete this character? This cannot be undone.')) return;
 
-    const { error } = await supabase
-      .from('characters')
-      .delete()
-      .eq('id', id);
-
-    if (error) {
-      setError(error.message);
-    } else {
+    try {
+      await apiDelete(`/characters.php?id=${id}`);
       await loadCharacters();
+    } catch (err) {
+      setError(err.message);
     }
   };
 
