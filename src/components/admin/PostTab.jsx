@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { supabase } from '../../lib/supabaseClient';
+import { apiDelete, apiGet, apiPost, apiPut } from '../../lib/api';
 import AdminFormModal from './AdminFormModal';
 
 export default function PostTab() {
@@ -15,25 +15,23 @@ export default function PostTab() {
 
   const loadPosts = async () => {
     setLoading(true);
-    const { data, error } = await supabase
-      .from('posts')
-      .select('*')
-      .order('date', { ascending: false });
-
-    if (error) {
-      setError(error.message);
-    } else {
+    try {
+      const data = await apiGet('/posts.php');
       setPosts(data || []);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setLoading(false);
     }
-    setLoading(false);
   };
 
   const loadAUs = async () => {
-    const { data } = await supabase
-      .from('aus')
-      .select('id, title, slug');
-
-    setAus(data || []);
+    try {
+      const data = await apiGet('/aus.php');
+      setAus(data || []);
+    } catch {
+      setAus([]);
+    }
   };
 
   useEffect(() => {
@@ -42,7 +40,7 @@ export default function PostTab() {
       await Promise.all([loadPosts(), loadAUs()]);
     };
 
-    loadInitialData();
+    void loadInitialData();
   }, []);
 
   const openAddModal = () => {
@@ -73,18 +71,9 @@ export default function PostTab() {
 
     try {
       if (editingId) {
-        const { error } = await supabase
-          .from('posts')
-          .update(formData)
-          .eq('id', editingId);
-
-        if (error) throw error;
+        await apiPut(`/posts.php?id=${editingId}`, formData);
       } else {
-        const { error } = await supabase
-          .from('posts')
-          .insert([formData]);
-
-        if (error) throw error;
+        await apiPost(`/posts.php`, formData);
       }
 
       await loadPosts();
@@ -97,17 +86,13 @@ export default function PostTab() {
   };
 
   const handleDelete = async (id) => {
-    if (!confirm('Delete this post? This cannot be undone.')) return;
+    if (!confirm('Delete this memory? This cannot be undone.')) return;
 
-    const { error } = await supabase
-      .from('posts')
-      .delete()
-      .eq('id', id);
-
-    if (error) {
-      setError(error.message);
-    } else {
+    try {
+      await apiDelete(`/posts.php?id=${id}`);
       await loadPosts();
+    } catch (err) {
+      setError(err.message);
     }
   };
 
