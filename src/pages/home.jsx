@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import TypewriterText from '../components/TypewriterText.jsx';
 import CharacterCard from '../components/CharacterCard.jsx';
 import { jitterFor } from '../utils/jitter';
-import { apiGet } from '../lib/api.js';
+import { apiGet } from '../lib/Api.js';
 import './home.css';
 
 export default function Home() {
@@ -34,7 +34,7 @@ export default function Home() {
       }
     }
 
-    loadData();
+    void loadData();
   }, []);
 
   const normalizedQuery = query.trim().toLowerCase();

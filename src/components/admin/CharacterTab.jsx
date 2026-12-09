@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { apiGet, apiPost, apiPut, apiDelete } from '../../lib/api';
+import { apiGet, apiPost, apiPut, apiDelete } from '../../lib/Api';
 import AdminFormModal from './AdminFormModal';
 
 export default function CharacterTab() {

@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { apiDelete, apiGet, apiPost, apiPut } from '../../lib/api';
+import { apiDelete, apiGet, apiPost, apiPut } from '../../lib/Api';
 import AdminFormModal from './AdminFormModal';
 
 export default function AUTab() {
@@ -13,24 +13,24 @@ export default function AUTab() {
   const [formError, setFormError] = useState(null);
 
   const loadAUs = async () => {
-  try {
-    const data = await apiGet('/aus.php');
-    setAus(data || []);
-  } catch (err) {
-    setError(err.message);
-  } finally {
-    setLoading(false);
-  }
-};
-
-useEffect(() => {
-  const loadInitialAUs = async () => {
-    await Promise.resolve();
-    await loadAUs();
+    try {
+      const data = await apiGet('/aus.php');
+      setAus(data || []);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setLoading(false);
+    }
   };
 
-  void loadInitialAUs();
-}, []);
+  useEffect(() => {
+    const loadInitialAUs = async () => {
+      await Promise.resolve();
+      await loadAUs();
+    };
+
+    void loadInitialAUs();
+  }, []);
 
   const openAddModal = () => {
     setEditingId(null);
@@ -60,7 +60,7 @@ useEffect(() => {
 
     try {
       if (editingId) {
-        await apiPut(`/aus.php?id{editingId}`,formData);
+        await apiPut(`/aus.php?id{editingId}`, formData);
       } else {
         await apiPost(`/aus.php`, formData);
       }

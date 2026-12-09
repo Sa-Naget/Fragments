@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
-import { apiGet } from '../lib/api.js';
+import { apiGet } from '../lib/Api.js';
 import PlaceholderFrame from '../components/PlaceholderFrame.jsx';
 import TypewriterText from '../components/TypewriterText';
 import './CharacterPage.css';
@@ -40,7 +40,7 @@ export default function CharacterPage() {
       }
     }
 
-    loadCharacter();
+    void loadCharacter();
   }, [slug]);
 
   if (loading) {

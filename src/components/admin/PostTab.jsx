@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { apiDelete, apiGet, apiPost, apiPut } from '../../lib/api';
+import { apiDelete, apiGet, apiPost, apiPut } from '../../lib/Api';
 import AdminFormModal from './AdminFormModal';
 
 export default function PostTab() {
