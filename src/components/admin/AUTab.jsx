@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { supabase } from '../../lib/supabaseClient';
+import { apiDelete, apiGet, apiPost, apiPut } from '../../lib/api';
 import AdminFormModal from './AdminFormModal';
 
 export default function AUTab() {
@@ -13,17 +13,14 @@ export default function AUTab() {
   const [formError, setFormError] = useState(null);
 
   const loadAUs = async () => {
-  const { data, error } = await supabase
-    .from('aus')
-    .select('*')
-    .order('created_at');
-
-  if (error) {
-    setError(error.message);
-  } else {
+  try {
+    const data = await apiGet('/aus.php');
     setAus(data || []);
+  } catch (err) {
+    setError(err.message);
+  } finally {
+    setLoading(false);
   }
-  setLoading(false);
 };
 
 useEffect(() => {
@@ -32,7 +29,7 @@ useEffect(() => {
     await loadAUs();
   };
 
-  loadInitialAUs();
+  void loadInitialAUs();
 }, []);
 
   const openAddModal = () => {
@@ -63,18 +60,9 @@ useEffect(() => {
 
     try {
       if (editingId) {
-        const { error } = await supabase
-          .from('aus')
-          .update(formData)
-          .eq('id', editingId);
-
-        if (error) throw error;
+        await apiPut(`/aus.php?id{editingId}`,formData);
       } else {
-        const { error } = await supabase
-          .from('aus')
-          .insert([formData]);
-
-        if (error) throw error;
+        await apiPost(`/aus.php`, formData);
       }
 
       await loadAUs();
@@ -87,17 +75,13 @@ useEffect(() => {
   };
 
   const handleDelete = async (id) => {
-    if (!confirm('Delete this AU? This cannot be undone.')) return;
+    if (!confirm('Are you sure you want to delete this universe`s memory?')) return;
 
-    const { error } = await supabase
-      .from('aus')
-      .delete()
-      .eq('id', id);
-
-    if (error) {
-      setError(error.message);
-    } else {
+    try {
+      await apiDelete(`/aus.php?id=${id}`);
       await loadAUs();
+    } catch (err) {
+      setError(err.message);
     }
   };
 

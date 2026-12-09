@@ -35,7 +35,7 @@ export default function AUPage() {
       }
     }
 
-    loadAU();
+    void loadAU();
   }, [slug]);
 
   if (loading) {
